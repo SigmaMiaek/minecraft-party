@@ -70,13 +70,15 @@ for target, fields in {
     for field in fields: assert field in actual, (target, field)
 print(f'Artifact OK: {artifact.name}; {len(en)} translations in each language; accessor targets match Minecraft {minecraft}.')
 permission_methods = {
-    'net.minecraft.client.server.IntegratedServer': 'public int getMaxPlayers();',
-    'net.minecraft.server.players.PlayerList': 'public boolean isOp(net.minecraft.server.players.NameAndId);',
-    'net.minecraft.server.MinecraftServer': 'public net.minecraft.server.permissions.LevelBasedPermissionSet getProfilePermissions(net.minecraft.server.players.NameAndId);',
+    'net.minecraft.client.server.IntegratedServer': ['public int getMaxPlayers();',
+        'public void setGuestCommandAccess(boolean);',
+        'public net.minecraft.server.permissions.LevelBasedPermissionSet getProfilePermissions(net.minecraft.server.players.NameAndId);'],
+    'net.minecraft.server.players.PlayerList': ['public boolean isOp(net.minecraft.server.players.NameAndId);'],
 }
-for target, method in permission_methods.items():
+for target, methods in permission_methods.items():
     actual = subprocess.check_output([str(args.jdk / 'bin/javap'), '-p', '-classpath', str(mc), target], text=True)
-    assert method in actual, (target, method)
+    for method in methods:
+        assert method in actual, (target, method)
 teleport = subprocess.check_output([str(args.jdk / 'bin/javap'), '-c', '-p', '-classpath', str(mc),
                                     'net.minecraft.server.commands.TeleportCommand'], text=True)
 assert teleport.count('LiteralArgumentBuilder.requires:(Ljava/util/function/Predicate;)Lcom/mojang/brigadier/builder/ArgumentBuilder;') == 2

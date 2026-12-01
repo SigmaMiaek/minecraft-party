@@ -1,4 +1,14 @@
-# Weryfikacja — 2026-11-16, wydanie 0.5.2
+# Weryfikacja Minecraft Party
+
+## Port 0.12.0 na Minecraft 26.3
+
+Publikację blokują buildy Gradle 9.8.0 na Windows/Linux, istniejące testy Java i rzeczywistego TLS na loopback, kontrola zapakowanego moda oraz celów mixinów w rozwiązanym JAR-ze Minecraft 26.3. Kontrola uwzględnia `IntegratedServer.setGuestCommandAccess`, nadpisaną metodę uprawnień, limit graczy, listener, korzenie `/tp` i pole zapisu `singleplayer_uuid`. API klawiatury odczytywane jest z tego samego JAR-a; mod używa SDL poprzez `InputConstants`.
+
+Dodano sprawdzenie odrzucenia nagłówka MPT7 przed wejściem do hosta MPT8, po którym poprawny klient nadal dołącza. Testy katalogu obejmują 27 przypadków polityki oraz prawdziwy Worker/SQLite, w tym oddzielenie 26.2 od 26.3 i odrzucenie błędnie opisanej pary protokół/wydanie gry. Odczyt wdrożonej usługi sprawdza MPT4–MPT8 bez tworzenia pokojów.
+
+**Nie wykonano pełnej rozgrywki na dwóch uruchomionych klientach Minecraft 26.3, przekazania świata przez publiczny relay ani testów różnych NAT.** Raporty [GitHub Actions](https://github.com/SigmaMiaek/minecraft-party/actions) dokumentują wykonane zadania; ich powodzenie nie zastępuje testu w grze.
+
+## Archiwum — 2026-11-16, wydanie 0.5.2
 
 ## Wyniki rzeczywiście wykonane
 

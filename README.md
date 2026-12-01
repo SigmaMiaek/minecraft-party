@@ -1,8 +1,10 @@
-# Minecraft Party — prototyp 0.11.2
+# Minecraft Party — prototyp 0.12.0 dla Minecraft 26.3
 
 **Strona projektu:** [Minecraft Party](https://sigmamiaek.github.io/minecraft-party/) — opis funkcji, podgląd lobby, instalacja i pobieranie. Źródła strony znajdują się w [website/](website/README.md).
 
-**Pobierz:** [wydania Minecraft Party](https://github.com/SigmaMiaek/minecraft-party/releases). Wydanie 0.11.2 jest publikowane po udanej kompilacji i testach Windows/Linux oraz katalogu kodów. [Starsze lokalne prototypy](downloads/README.md) pozostają dostępne.
+**Pobierz:** [wydania Minecraft Party](https://github.com/SigmaMiaek/minecraft-party/releases). Wydanie 0.12.0+26.3 jest publikowane po udanej kompilacji i testach Windows/Linux, kontroli celów mixinów oraz katalogu kodów. [Starsze lokalne prototypy](downloads/README.md) pozostają dostępne.
+
+**Nowe w 0.12.0:** port na **Minecraft 26.3**, Fabric Loader **0.20.1+** i Fabric API **0.167.0+26.3**. Dostosowano klawiaturę do SDL oraz most do serwera zintegrowanego. Zachowano wszystkie dotychczasowe funkcje, ikonę Party i poprawkę Leave Party. **Wszyscy uczestnicy potrzebują wydania dla 26.3**; MPT8 rozdziela je od starszych lobby 26.2. Usługa kodów i jej automatyczny adres pozostają wspólne, ze zgodnością starszych klientów. [Szczegóły wydania](docs/releases/0.12.0+26.3.md).
 
 **Poprawka 0.11.2:** ekran Party odświeża układ także przed narysowaniem klatki. Usuwa to crash `landing == null` po **Leave Party**, gdy stan zmienił się pomiędzy tickiem a renderowaniem. Ta sama ścieżka obejmuje zakończenie nieudanej próby utworzenia lub dołączenia do lobby. Zachowano ikonę Party i zgodność MPT7 z 0.11.0/0.11.1. [Szczegóły wydania](docs/releases/0.11.2+26.2.md).
 
@@ -22,8 +24,8 @@ Niezależny mod kliencki Fabric z lobby istniejącym poza światem i szyfrowanym
 
 ## Instalacja prototypu
 
-1. Obaj gracze instalują Minecraft Java **26.2**, Fabric Loader **0.19.3 lub nowszy zgodny z 26.2**, Fabric API **0.161.0+26.2** i Java **25**.
-2. Skopiuj `build/libs/minecraft-party-0.11.2+26.2.jar` do katalogu `mods` każdej instancji. Usuń poprzedni JAR Party i uruchom ponownie Minecrafta. Instalowanie moda e4mc nie jest wymagane.
+1. Obaj gracze instalują Minecraft Java **26.3**, Fabric Loader **0.20.1 lub nowszy zgodny z 26.3**, Fabric API **0.167.0+26.3** i Java **25**.
+2. Skopiuj `build/libs/minecraft-party-0.12.0+26.3.jar` do katalogu `mods` każdej instancji. Usuń poprzedni JAR Party i uruchom ponownie Minecrafta. Instalowanie moda e4mc nie jest wymagane.
 3. Użyj dwóch różnych, prawidłowo zalogowanych kont Minecraft. Ten prototyp zachowuje logowanie vanilla; uruchomienie developerskie bez sesji Microsoft nie sprawdza prawdziwego dołączania do świata.
 4. Host tworzy Party. Mod automatycznie korzysta z e4mc i domyślnej usługi kodów. Przy pierwszej próbie pobiera zweryfikowaną bibliotekę natywną; potrzebne są HTTPS i wychodzące UDP.
 5. Znajomy wpisuje sześć cyfr i od razu rozpoczyna połączenie. Szczegóły: [Kody Party](docs/CLOUDFLARE.md).
@@ -46,7 +48,7 @@ Czat rzeczywiście przesyła wiadomości kanałem TLS lobby. Ma limit 256 znakó
 
 Nie jest to tunel zewnętrznego serwera przez hosta: każdy gracz łączy się bezpośrednio z tym samym adresem, używa własnego konta i podlega whiteliście, limitowi miejsc oraz wymaganiom modów tego serwera. Po wyjściu hosta lub wyłączeniu wspólnego serwera sesja jest wycofywana i uczestnicy wracają do lobby. Ustawienie zapisuje się w konfiguracji jako `shareMultiplayer`. Adresy `localhost` / loopback są odrzucane, ponieważ wskazują inny komputer u każdego gracza.
 
-Zalecana wersja dla wszystkich uczestników: 0.11.0. Zaproszenia przez e4mc używają **mp3:**; bezpośrednie nadal **mp2:**. Stare mp1 nie są obsługiwane. Poprawka TLS działa na hoście, a poprawka menu na gościu, dlatego aktualizuj oba komputery, uruchom ponownie grę i utwórz nowe Party.
+Wersja dla wszystkich uczestników: **0.12.0+26.3**. Zaproszenia przez e4mc używają **mp3:**; bezpośrednie nadal **mp2:**. Stare mp1 nie są obsługiwane. Po zmianie wersji Minecrafta zaktualizuj oba komputery, uruchom ponownie grę i utwórz nowe Party.
 
 ## Poprawka 0.5.2 — odczyt TLS i menu innych klientów
 
@@ -121,9 +123,9 @@ Komunikat „Internet invitation ready” nadal oznacza wyłącznie przygotowani
 
 - **Brak ICE, STUN, hole punchingu, PCP, NAT-PMP i TURN w tym wydaniu.** Nowy relay e4mc to odrębny transport QUIC/TCP zewnętrznej usługi. Opcjonalne UPnP nie pokonuje zewnętrznego CGNAT ani podwójnego NAT i wymaga czasowych mapowań TCP. Zwykłe prywatne zaproszenia z trybu LAN nadal nie pozwalają łączyć się z innej sieci.
 - Dwa kody offer/answer zostały zaakceptowane jako przyszły sposób sygnalizacji ICE. Aktualny bezpośredni transport używa jednego zaproszenia.
-- Najnowsza stabilna wersja wykazana przez Fabric w dniu 2026-11-15 to **26.3**. Środowisko nie mogło pobrać zależności, dlatego artefakt jest wyłącznie dla **26.2**, której biblioteki były dostępne lokalnie. Port na 26.3 nie jest wykonany. Samo przestawienie numeru w metadanych nie wystarczy.
-- Nie wykonano testów rozgrywki na dwóch instancjach/komputerach, testów LAN między komputerami, internetu, NAT ani Windows. UI i mixiny wymagają testu w uruchomionym kliencie.
-- Zamknięcie aplikacji hosta kończy całe lobby; brak migracji hosta, trwałej listy znajomych i odzyskiwania lobby po restarcie.
+- Wydanie 0.12.0 jest przeznaczone dla **26.3**. Starsze wydania 0.11.x pozostają dla 26.2; nie łącz sesji różnych wersji Minecrafta.
+- Nie wykonano pełnych testów rozgrywki na dwóch uruchomionych klientach 26.3, internetu ani różnych NAT. Automatyczne buildy i testy TLS na Windows/Linux oraz statyczna kontrola mixinów nie zastępują takiej próby.
+- Kontrolowane opuszczenie Party może przekazać lidera; nagłe zamknięcie aplikacji nie daje gwarancji migracji. Brak trwałej listy znajomych i odzyskiwania lobby po restarcie.
 - Powrót sieci nie przenosi aktywnego strumienia TCP: gra musi zalogować się ponownie. Nie jest to bezszwowa migracja połączenia.
 - Istniejące ręczne udostępnianie LAN jest wykrywane i odrzucane przez most. Utwórz Party przed uruchomieniem świata albo zamknij wcześniejsze udostępnianie.
 - Zintegrowany serwer zachowuje zasady logowania vanilla, w tym jego własne zachowanie podczas awarii usług sesji. Mod nie ustawia trybu offline ani nie zastępuje weryfikacji konta.
@@ -138,17 +140,19 @@ W normalnym środowisku z siecią i pełnym JDK 25:
 # gradlew.bat build
 ```
 
-To uruchamia także testy `party-core`, w tym prawdziwe gniazda loopback. Zestaw CI dla Windows/Linux jest przygotowany, ale nie został uruchomiony. Sam rdzeń można sprawdzić poleceniem `./gradlew :party-core:test`.
+To uruchamia także testy `party-core`, w tym prawdziwe gniazda loopback. Oficjalne JAR-y publikuje [GitHub Actions](https://github.com/SigmaMiaek/minecraft-party/actions) po buildach Windows/Linux, kontroli celów mixinów i testach usługi kodów. Sam rdzeń można sprawdzić poleceniem `./gradlew :party-core:test`.
 
-W środowisku tej sesji Gradle zatrzymuje się na tworzeniu lokalnego gniazda (`Operation not permitted`). Użyta jawna ścieżka zastępcza, korzystająca wyłącznie z bibliotek obecnych w cache Gradle:
+Lokalne środowisko tej sesji blokuje pobieranie zależności i gniazda (`Operation not permitted`), dlatego pełne buildy wykonuje CI. Własne środowisko można wcześniej przygotować do kompilacji bez sieci:
 
 ```sh
+./gradlew build exportOfflineClasspath
+# Następnie, w tym samym środowisku bez dostępu do sieci:
 python3 tools/build_offline.py --jdk /ścieżka/do/jdk-25 --skip-network-tests
 ```
 
-Skrypt kompiluje źródła moda i rdzenia, wykonuje testy bez gniazd i pakuje zwykły JAR Fabric z klasami rdzenia. Standardowy Gradle osadza rdzeń jako zagnieżdżony JAR. Skrypt zastępczy **nie jest dowodem udanego builda Gradle** i nie pobiera bibliotek. Uruchomienie go bez `--skip-network-tests` próbuje wykonać także testy gniazd.
+Skrypt korzysta z dokładnego zestawu zależności zapisanych przez Gradle dla wybranej wersji gry; nie miesza wszystkich JAR-ów znalezionych w cache. Kompiluje źródła moda i rdzenia, wykonuje testy bez gniazd i pakuje zwykły JAR Fabric z klasami rdzenia. Standardowy Gradle osadza rdzeń jako zagnieżdżony JAR. Skrypt zastępczy **nie jest dowodem udanego builda Gradle** i nie pobiera bibliotek. Uruchomienie go bez `--skip-network-tests` próbuje wykonać także testy gniazd.
 
-Wynik sesji: **65 testów bez gniazd zakończonych sukcesem**, w tym rzeczywisty handshake TLS przez `SSLEngine` w pamięci, dekoder Netty z fragmentami routingu/TLS i wznowieniem manualnego odczytu oraz reguła menu autodołączania. **4 testy gniazd zablokowane** przez system przy tworzeniu listenera w poprzedniej próbie 0.5.0; nie oznaczamy ich jako zaliczonych. Narzędzia nie wykonały ładowania biblioteki natywnej ani sesji z relayem. Raporty: [docs/TESTING.md](docs/TESTING.md), [docs/validation](docs/validation).
+Szczegóły i archiwalne raporty wcześniejszych prototypów: [docs/TESTING.md](docs/TESTING.md), [docs/validation](docs/validation). Zmiana numeru Minecrafta w metadanych ani sam test loopback nie potwierdzają działania relaya i pełnej rozgrywki.
 
 ## Dokumentacja
 
