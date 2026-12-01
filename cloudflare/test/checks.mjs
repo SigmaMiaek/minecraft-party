@@ -160,7 +160,7 @@ export function runChecks() {
     assert(f.call('list', { protocol: 5 }).lobbies.length === 0, 'private room exposed to modern clients');
     for (const extra of [{ protocol: 4, limit: 9 }, { protocol: 5, limit: 11 }, { protocol: 5, limit: 10, players: 11 }])
       rejected(() => publish(fixture(), extra), 400);
-    for (const protocol of [3, 8, '5', true]) rejected(() => f.call('list', { protocol }), 400);
+    for (const protocol of [3, 9, '5', true]) rejected(() => f.call('list', { protocol }), 400);
   });
   test('watch-party protocol discovery is isolated from earlier clients', () => {
     const f = fixture(); publish(f, { protocol: 5, limit: 10 });
@@ -177,6 +177,24 @@ export function runChecks() {
     const page = f.call('list', { protocol: 7 });
     assert(page.protocol === 7 && page.lobbies.length === 1 && page.lobbies[0].code === current.code, 'MPT7 missing');
     assert(f.call('list', {}).lobbies.length === 0, 'legacy client sees incompatible room');
+  });
+  test('Minecraft 26.3 rooms remain isolated from Minecraft 26.2', () => {
+    const f = fixture();
+    const old = publish(f, { protocol: 7, limit: 10 });
+    const current = publish(f, { protocol: 8, minecraft: '26.3', limit: 10, players: 10 });
+    const legacy = f.call('list', { protocol: 7 }), modern = f.call('list', { protocol: 8 });
+    assert(legacy.lobbies.length === 1 && legacy.lobbies[0].code === old.code
+      && legacy.lobbies[0].minecraft === '26.2', '26.2 room lost or mixed');
+    assert(modern.protocol === 8 && modern.lobbies.length === 1 && modern.lobbies[0].code === current.code
+      && modern.lobbies[0].minecraft === '26.3' && modern.lobbies[0].players === 10, '26.3 room missing or mixed');
+    f.call('remove', { code: current.code, owner: current.owner });
+    assert(f.call('list', { protocol: 8 }).lobbies.length === 0, '26.3 revocation failed');
+    assert(f.call('list', { protocol: 7 }).lobbies.length === 1, '26.2 room lost on 26.3 revocation');
+  });
+  test('protocol and Minecraft version cannot be mislabelled', () => {
+    for (const extra of [{ protocol: 8, minecraft: '26.2' }, { protocol: 7, minecraft: '26.3' },
+      { protocol: 8, minecraft: '26.4' }, { protocol: '8', minecraft: '26.3' }])
+      rejected(() => publish(fixture(), extra), 400);
   });
   return passed;
 }

@@ -19,6 +19,26 @@ import static org.junit.jupiter.api.Assertions.*;
 @Tag("network")
 @Timeout(value = 20, threadMode = Timeout.ThreadMode.SEPARATE_THREAD)
 class TransportIntegrationTest {
+    @Test void minecraft262ProtocolIsRejectedBeforeJoiningAnd263ClientsStillConnect() throws Exception {
+        try (HostNode host = host(4)) {
+            Invite invite = host.invite();
+            Socket raw = new Socket("127.0.0.1", invite.port());
+            var tls = (javax.net.ssl.SSLSocket) TlsIdentity.client(invite.fingerprint()).getSocketFactory()
+                    .createSocket(raw, "127.0.0.1", invite.port(), true);
+            SocketPipe.track(tls, raw);
+            try {
+                tls.setEnabledProtocols(new String[]{"TLSv1.3"}); tls.setSoTimeout(5000); tls.startHandshake();
+                var out = new DataOutputStream(tls.getOutputStream());
+                out.writeInt(0x4d505437); out.flush(); // The wire magic used by Minecraft 26.2 Party 0.11.x.
+                await(() -> host.connectionStats().protocolRejected() == 1);
+                assertEquals(1, host.snapshot().members().size());
+            } finally { SocketPipe.close(tls); }
+            AtomicReference<LobbyState> state = new AtomicReference<>();
+            try (GuestNode guest = new GuestNode(invite, UUID.randomUUID(), "Current", state::set, text -> {})) {
+                await(() -> guest.connected() && state.get() != null && state.get().members().size() == 2);
+            }
+        }
+    }
     @Test void chatAndSharedMultiplayerDestinationSynchronizeOverTls() throws Exception {
         AtomicReference<LobbyState> state = new AtomicReference<>();
         try (HostNode host = host(4);

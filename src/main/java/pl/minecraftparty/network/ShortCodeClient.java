@@ -89,7 +89,7 @@ public final class ShortCodeClient implements AutoCloseable {
         json.addProperty("host", state.members().stream().filter(LobbyState.Member::host).findFirst().orElseThrow().name());
         json.addProperty("players", state.members().size()); json.addProperty("limit", state.limit());
         json.addProperty("inWorld", state.worldId() != null);
-        json.addProperty("minecraft", "26.2"); json.addProperty("protocol", PartyProtocol.VERSION);
+        json.addProperty("minecraft", PartyProtocol.MINECRAFT_VERSION); json.addProperty("protocol", PartyProtocol.VERSION);
         return json;
     }
     public PublicPage list(int page, int size) throws IOException {
@@ -109,7 +109,7 @@ public final class ShortCodeClient implements AutoCloseable {
             List<PublicParty> result = new ArrayList<>(); Set<String> codes = new HashSet<>();
             for (JsonElement entry : rows) {
                 JsonObject item = entry.getAsJsonObject();
-                if (!text(item, "minecraft").equals("26.2") || integer(item, "protocol") != PartyProtocol.VERSION) throw new IllegalArgumentException("version");
+                if (!text(item, "minecraft").equals(PartyProtocol.MINECRAFT_VERSION) || integer(item, "protocol") != PartyProtocol.VERSION) throw new IllegalArgumentException("version");
                 PublicParty lobby = new PublicParty(text(item, "code"), text(item, "name"), text(item, "host"),
                         integer(item, "players"), integer(item, "limit"), flag(item, "inWorld"));
                 if (!codes.add(lobby.code())) throw new IllegalArgumentException("duplicate code");
@@ -155,7 +155,7 @@ public final class ShortCodeClient implements AutoCloseable {
     private JsonObject call(String action, JsonObject body) throws IOException {
         try {
             var request = HttpRequest.newBuilder(endpoint.resolve("/v1/" + action)).timeout(Duration.ofSeconds(5))
-                    .header("User-Agent", "MinecraftParty/0.11.0 (+https://github.com/SigmaMiaek/minecraft-party)")
+                    .header("User-Agent", "MinecraftParty/0.12.0 (+https://github.com/SigmaMiaek/minecraft-party)")
                     .header("Content-Type", "application/json").header("Accept", "application/json")
                     .POST(HttpRequest.BodyPublishers.ofString(body.toString())).build();
             var response = http.send(request, info -> new LimitedHttpBody(16384));

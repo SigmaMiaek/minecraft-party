@@ -1,5 +1,7 @@
 # Usługa kodów Minecraft Party
 
+Od 0.12.0 protokół MPT8 obsługuje Minecraft **26.3**. Katalog sprawdza parę protokół/wydanie gry: MPT4–MPT7 nadal oznaczają 26.2, a MPT8 wyłącznie 26.3. Rozdziela listy publiczne i zachowuje działanie istniejących kodów starszych klientów. `/health` publikuje `[4, 5, 6, 7, 8]`. Adres usługi pozostaje automatyczny.
+
 Od 0.11.0 dostępny jest `protocol: 7` (przekazanie świata). Katalog rozdziela MPT4/MPT5/MPT6/MPT7, zachowując domyślny MPT4 dla starych klientów. `/health` publikuje `[4, 5, 6, 7]`. Zapis świata i informacje o przekazywaniu nie trafiają do tej usługi.
 
 Od 0.10.0 katalog przyjmuje również `protocol: 6` (Watch Party, limit 2–10). `/health` zwraca `partyProtocols: [4, 5, 6]`. Dane filmu i stan odtwarzania nie są przesyłane do Workera — idą kanałem TLS Party.

@@ -24,7 +24,7 @@ Jeżeli ekran panelu ma inne nazwy, użyj [oficjalnej instrukcji importu repozyt
 
 ## Oba komputery — od 0.7.0
 
-1. Wszyscy instalują **Minecraft Party 0.7.0+26.2** i uruchamiają grę ponownie. Adres wdrożonej usługi jest automatyczny, również w starych pustych konfiguracjach.
+1. Wszyscy instalują **Minecraft Party 0.12.0+26.3** w Minecraft 26.3 i uruchamiają grę ponownie. Adres wdrożonej usługi jest automatyczny, również w starych pustych konfiguracjach. Starsze wydania dla 26.2 korzystają z odrębnych list MPT4–MPT7; 26.3 wymaga MPT8.
 2. Repozytorium Cloudflare musi mieć aktualny Worker z `main`. Integracja Git powinna wdrożyć zmianę automatycznie; w razie potrzeby ponów najnowszy build. `/health` zawiera teraz `"autoJoin":true`. Nie trzeba zmieniać bazy ani adresu.
 3. Host tworzy Party. W panelu kod jest ukryty domyślnie; oczko go ujawnia, a sąsiednia ikona kopiowania działa też przy ukrytym kodzie. Po zmianie kodu ponownie zostaje ukryty.
 4. Znajomy wpisuje 6 cyfr w polach **XXX − XXX**, klika **Dołącz Party** i bez zatwierdzania otrzymuje wewnętrzne zaproszenie do TLS. Działa też wklejanie 123-456. Kod jest teraz samodzielnym uprawnieniem: każdy, kto go zna lub zgadnie, może wejść. Nie ma dodatkowego sprawdzania tożsamości w oknie akceptacji. W świecie nadal obowiązuje logowanie Minecrafta.

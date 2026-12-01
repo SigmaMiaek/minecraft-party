@@ -20,7 +20,7 @@ import pl.minecraftparty.ui.PartyCodesScreen;
 import pl.minecraftparty.ui.PartyScreen;
 import pl.minecraftparty.ui.WorldTransferScreen;
 
-import static org.lwjgl.glfw.GLFW.*;
+import static com.mojang.blaze3d.platform.InputConstants.*;
 
 /** Menu input is handled by Fabric's screen hook, not the in-world key click queue. */
 public final class PartyMenuShortcut {
@@ -29,7 +29,7 @@ public final class PartyMenuShortcut {
     public static void register() {
         KeyMapping.Category category = KeyMapping.Category.register(Identifier.fromNamespaceAndPath("minecraftparty", "party"));
         KeyMapping openParty = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-                "key.minecraftparty.open_party", InputConstants.Type.KEYSYM, GLFW_KEY_P, category));
+                "key.minecraftparty.open_party", InputConstants.Type.KEYBOARD, KEY_P, category));
         // Install on every screen: Lunar/Dawn may replace TitleScreen with an unrelated subclass.
         ScreenEvents.BEFORE_INIT.register((client, screen, width, height) ->
                 ScreenKeyboardEvents.allowKeyPress(screen).register((current, event) -> {
@@ -53,8 +53,10 @@ public final class PartyMenuShortcut {
 
     static boolean allowsModifiers(KeyEvent event) {
         // Leave Ctrl/Alt/Super shortcuts to the menu, while permitting a modifier itself to be rebound.
-        return (event.modifiers() & (GLFW_MOD_CONTROL | GLFW_MOD_ALT | GLFW_MOD_SUPER)) == 0
-                || event.key() >= GLFW_KEY_LEFT_SHIFT && event.key() <= GLFW_KEY_RIGHT_SUPER;
+        return (event.modifiers() & (MOD_CONTROL | MOD_ALT | MOD_SUPER)) == 0 || switch (event.key()) {
+            case KEY_LSHIFT, KEY_RSHIFT, KEY_LCONTROL, KEY_RCONTROL, KEY_LALT, KEY_RALT, KEY_LGUI, KEY_RGUI -> true;
+            default -> false;
+        };
     }
 
     private static boolean textInputFocused(GuiEventListener focused) {

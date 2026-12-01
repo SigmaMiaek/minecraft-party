@@ -7,7 +7,6 @@ import net.minecraft.client.gui.components.*;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
-import org.lwjgl.glfw.GLFW;
 import pl.minecraftparty.PartyManager;
 import pl.minecraftparty.core.LobbyModel;
 import java.util.*;
@@ -30,7 +29,7 @@ public final class PartyChat {
         this.focus = focus;
         input = new EditBox(font, x + 6, y + height - 25, width - 54, 20, tr("chat.input")) {
             @Override public boolean keyPressed(KeyEvent event) {
-                if (event.key() == GLFW.GLFW_KEY_ENTER || event.key() == GLFW.GLFW_KEY_KP_ENTER) { submit(); return true; }
+                if (event.isConfirmation()) { submit(); return true; }
                 return super.keyPressed(event);
             }
         };
