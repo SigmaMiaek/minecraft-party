@@ -70,7 +70,7 @@ with tempfile.TemporaryFile(mode='w+') as log:
         assert immediate['status'] == 'approved' and immediate['invite'] == invite
         call('remove', {'code': auto['code'], 'owner': auto['owner']})
         assert call('health')['publicLobbies'] is True
-        assert call('health')['partyProtocols'] == [4, 5, 6, 7]
+        assert call('health')['partyProtocols'] == [4, 5, 6, 7, 8]
         assert call('health')['maxPlayers'] == 10
         assert call('list', {})['lobbies'] == []
         assert call('list', {'protocol': 5})['lobbies'] == []
@@ -94,17 +94,24 @@ with tempfile.TemporaryFile(mode='w+') as log:
         assert len(call('list', {})['lobbies']) == 1
         assert call('list', {})['lobbies'][0]['code'] == public['code']
         call('list', {'protocol': '5'}, 400)
-        call('remove', {'code': modern['code'], 'owner': modern['owner']})
+        legacy_owner = {'code': modern['code'], 'owner': modern['owner']}
+        call('host', {**legacy_owner, 'listing': {**metadata, 'protocol': 7, 'limit': 10}})
         assert call('list', {'protocol': 5})['lobbies'] == []
         handoff = call('create', {'invite': invite, 'expiresAt': int(time.time() * 1000) + 300000,
                                   'autoJoin': True, 'publicLobby': True,
-                                  'listing': {**metadata, 'protocol': 7, 'limit': 10}})
-        assert call('list', {'protocol': 7})['lobbies'][0]['code'] == handoff['code']
+                                  'listing': {**metadata, 'protocol': 8, 'minecraft': '26.3', 'limit': 10}})
+        assert call('list', {'protocol': 7})['lobbies'][0]['code'] == modern['code']
+        current = call('list', {'protocol': 8})
+        assert current['lobbies'][0]['code'] == handoff['code'] and current['lobbies'][0]['minecraft'] == '26.3'
+        call('host', {**legacy_owner, 'listing': {**metadata, 'protocol': 7, 'minecraft': '26.3'}}, 400)
         assert call('list', {'protocol': 6})['lobbies'] == []
         call('remove', {'code': handoff['code'], 'owner': handoff['owner']})
+        assert call('list', {'protocol': 8})['lobbies'] == []
+        assert len(call('list', {'protocol': 7})['lobbies']) == 1
+        call('remove', legacy_owner)
         call('remove', owner)
         assert call('list', {})['lobbies'] == []
-        print('Real Worker + SQLite: assets, health, approval, auto-join, ten-player rooms, protocol isolation and revocation passed.')
+        print('Real Worker + SQLite: assets, health, approval, auto-join, ten-player rooms, Minecraft 26.2/26.3 isolation and revocation passed.')
     except Exception:
         # Avoid logging request bodies/capabilities, including from Wrangler request logs.
         raise

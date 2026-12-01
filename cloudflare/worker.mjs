@@ -1,5 +1,5 @@
 import { DurableObject } from 'cloudflare:workers';
-import { Registry, RegistryError } from './registry.mjs';
+import { Registry, RegistryError, PARTY_PROTOCOLS } from './registry.mjs';
 
 const headers = { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store',
   'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer' };
@@ -19,7 +19,7 @@ const random = {
 export default {
   async fetch(request, env) {
     if (request.method === 'GET' && new URL(request.url).pathname === '/health')
-      return reply({ service: 'minecraft-party-codes', protocol: 1, autoJoin: true, publicLobbies: true, partyProtocols: [4, 5, 6, 7], maxPlayers: 10 });
+      return reply({ service: 'minecraft-party-codes', protocol: 1, autoJoin: true, publicLobbies: true, partyProtocols: PARTY_PROTOCOLS, maxPlayers: 10 });
     if (request.method !== 'POST' || !/^\/v1\/(create|request|poll|host|decide|remove|list)$/.test(new URL(request.url).pathname))
       return reply({ error: 'not_found' }, 404);
     if (request.headers.has('Origin')) return reply({ error: 'forbidden' }, 403);

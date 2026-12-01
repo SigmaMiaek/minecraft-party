@@ -7,9 +7,9 @@ import static org.junit.jupiter.api.Assertions.*;
 final class PublicPartyTest {
     private JsonObject page() {
         return JsonParser.parseString("""
-                {"publicLobbies":true,"protocol":7,"page":0,"pages":1,"lobbies":[
+                {"publicLobbies":true,"protocol":8,"page":0,"pages":1,"lobbies":[
                  {"code":"001234","name":"Przygoda 🎮","host":"Host","players":2,"limit":6,
-                  "inWorld":false,"minecraft":"26.2","protocol":7}]}
+                  "inWorld":false,"minecraft":"26.3","protocol":8}]}
                 """).getAsJsonObject();
     }
     @Test void publicNamesLeadingZeroesAndCapacityAreReadWithoutAddresses() throws Exception {
@@ -33,7 +33,7 @@ final class PublicPartyTest {
         assertTrue(ShortCodeClient.parsePublicPage(full, 0, 8).lobbies().getFirst().full());
         row.addProperty("limit", 11);
         assertThrows(ShortCodeClient.Failure.class, () -> ShortCodeClient.parsePublicPage(full, 0, 8));
-        for (int protocol : new int[]{4, 5, 6, 8}) {
+        for (int protocol : new int[]{4, 5, 6, 7, 9}) {
             var old = page(); old.addProperty("protocol", protocol);
             assertEquals("public_update_required", assertThrows(ShortCodeClient.Failure.class,
                     () -> ShortCodeClient.parsePublicPage(old, 0, 8)).key());
@@ -41,6 +41,11 @@ final class PublicPartyTest {
         var old = page(); old.remove("protocol");
         assertEquals("public_update_required", assertThrows(ShortCodeClient.Failure.class,
                 () -> ShortCodeClient.parsePublicPage(old, 0, 8)).key());
+    }
+    @Test void minecraft262RoomsCannotAppearAsCompatible263Rooms() {
+        var old = page();
+        old.getAsJsonArray("lobbies").get(0).getAsJsonObject().addProperty("minecraft", "26.2");
+        assertThrows(ShortCodeClient.Failure.class, () -> ShortCodeClient.parsePublicPage(old, 0, 8));
     }
     @Test void oversizedMismatchedDuplicateAndUnsupportedPagesAreRejected() {
         var json = page(); json.addProperty("page", 1);
