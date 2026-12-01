@@ -42,3 +42,10 @@ lines = data.splitlines()
 for i, line in enumerate(lines):
     if 'singleplayer_uuid' in line:
         print('\n'.join(lines[max(0, i - 2):i + 5]), flush=True)
+integrated = inspect('net.minecraft.client.server.IntegratedServer', True)
+for start, end in [('  public net.minecraft.server.permissions.LevelBasedPermissionSet getProfilePermissions(',
+                    '  public boolean getGuestCommandAccess(')]:
+    begin = integrated.find(start)
+    finish = integrated.find(end, begin)
+    if begin >= 0 and finish > begin:
+        print(integrated[begin:finish], flush=True)

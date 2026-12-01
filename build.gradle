@@ -52,3 +52,17 @@ tasks.named('sourcesJar') {
 }
 tasks.named('check') { dependsOn ':party-core:test' }
 test { useJUnitPlatform() }
+
+// Keep the fallback compiler on the exact dependency versions resolved by Gradle.
+// Scanning every cached JAR can silently mix Minecraft/Fabric releases after a port.
+tasks.register('exportOfflineClasspath') {
+    doLast {
+        def output = layout.buildDirectory.file('offline-classpath.json').get().asFile
+        output.parentFile.mkdirs()
+        output.text = groovy.json.JsonOutput.toJson([
+                minecraft: minecraft_version,
+                compile: sourceSets.main.compileClasspath.files.collect { it.absolutePath },
+                tests: sourceSets.test.runtimeClasspath.files.collect { it.absolutePath }
+        ])
+    }
+}

@@ -15,15 +15,25 @@ args = p.parse_args()
 root = Path(__file__).resolve().parents[1]
 properties = dict(line.split('=', 1) for line in (root / 'gradle.properties').read_text().splitlines() if '=' in line)
 version = properties['version']
-cache = Path.home() / '.gradle/caches'
-mc = cache / 'fabric-loom/26.2/minecraft-client.jar'
+minecraft = properties['minecraft_version']
+cache = Path(os.environ.get('GRADLE_USER_HOME', Path.home() / '.gradle')) / 'caches'
+mc = cache / f'fabric-loom/{minecraft}/minecraft-client.jar'
 if not mc.exists():
-    raise SystemExit('Minecraft 26.2 is missing from the Gradle cache; run ./gradlew build online first.')
+    raise SystemExit(f'Minecraft {minecraft} is missing from the Gradle cache; run ./gradlew build exportOfflineClasspath online first.')
 javac, java = (args.jdk / 'bin' / n for n in ('javac', 'java'))
 if not javac.exists():
     raise SystemExit('A complete JDK 25 is required: pass --jdk /path/to/jdk-25')
-jars = sorted((cache / 'modules-2/files-2.1').rglob('*.jar'))
-classpath = os.pathsep.join(map(str, [mc, *jars]))
+manifest = root / 'build/offline-classpath.json'
+if not manifest.is_file():
+    raise SystemExit('Missing resolved classpath; run ./gradlew build exportOfflineClasspath online first.')
+resolved = json.loads(manifest.read_text())
+if resolved.get('minecraft') != minecraft:
+    raise SystemExit('Resolved classpath belongs to another Minecraft version; re-export it with Gradle.')
+for path in [*resolved['compile'], *resolved['tests']]:
+    if not Path(path).exists():
+        raise SystemExit('Resolved dependencies are missing; run ./gradlew build exportOfflineClasspath online first.')
+classpath = os.pathsep.join(resolved['compile'])
+test_classpath = os.pathsep.join(resolved['tests'])
 classes = root / 'build/offline/classes'
 test_classes = root / 'build/offline/test-classes'
 for directory in (classes, test_classes):
@@ -69,7 +79,7 @@ public class OfflineTestRunner {
   }
 }
 ''', encoding='utf-8')
-    cp = os.pathsep.join([str(classes), classpath])
+    cp = os.pathsep.join([str(classes), test_classpath])
     compile_sources([*tests, runner], test_classes, cp)
     command = [str(java), '-cp', os.pathsep.join([str(test_classes), cp]), 'OfflineTestRunner']
     if args.skip_network_tests:

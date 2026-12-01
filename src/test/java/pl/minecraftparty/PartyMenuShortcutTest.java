@@ -13,7 +13,7 @@ import pl.minecraftparty.ui.PartyCodesScreen;
 import pl.minecraftparty.ui.NetworkDiagnosticsScreen;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.lwjgl.glfw.GLFW.*;
+import static com.mojang.blaze3d.platform.InputConstants.*;
 
 /** Checks menu classification without starting a renderer or pretending Lunar/Dawn is installed. */
 final class PartyMenuShortcutTest {
@@ -38,10 +38,12 @@ final class PartyMenuShortcutTest {
         assertFalse(PartyMenuShortcut.allowsScreen(null));
     }
     @Test void modifiedMenuCommandsAreNotTakenOver() {
-        assertTrue(PartyMenuShortcut.allowsModifiers(new KeyEvent(GLFW_KEY_P, 0, 0)));
-        assertTrue(PartyMenuShortcut.allowsModifiers(new KeyEvent(GLFW_KEY_P, 0, GLFW_MOD_SHIFT)));
-        for (int modifiers : new int[]{GLFW_MOD_CONTROL, GLFW_MOD_ALT, GLFW_MOD_SUPER, GLFW_MOD_CONTROL | GLFW_MOD_SHIFT})
-            assertFalse(PartyMenuShortcut.allowsModifiers(new KeyEvent(GLFW_KEY_P, 0, modifiers)));
-        assertTrue(PartyMenuShortcut.allowsModifiers(new KeyEvent(GLFW_KEY_LEFT_CONTROL, 0, GLFW_MOD_CONTROL)));
+        assertTrue(PartyMenuShortcut.allowsModifiers(new KeyEvent(KEY_P, 0, 0)));
+        assertTrue(PartyMenuShortcut.allowsModifiers(new KeyEvent(KEY_P, 0, MOD_SHIFT)));
+        for (int modifiers : new int[]{MOD_CONTROL, MOD_ALT, MOD_SUPER, MOD_CONTROL | MOD_SHIFT})
+            assertFalse(PartyMenuShortcut.allowsModifiers(new KeyEvent(KEY_P, 0, modifiers)));
+        // SDL orders left Control before left Shift, unlike the former GLFW range.
+        for (int key : new int[]{KEY_LCONTROL, KEY_RCONTROL, KEY_LSHIFT, KEY_RSHIFT, KEY_LALT, KEY_RALT, KEY_LGUI, KEY_RGUI})
+            assertTrue(PartyMenuShortcut.allowsModifiers(new KeyEvent(key, 0, MOD_CONTROL | MOD_ALT | MOD_SUPER)));
     }
 }

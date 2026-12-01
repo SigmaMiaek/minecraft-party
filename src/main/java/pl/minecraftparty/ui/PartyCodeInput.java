@@ -6,7 +6,7 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.input.KeyEvent;
 import java.util.function.*;
 import static pl.minecraftparty.ui.PartyVisuals.*;
-import static org.lwjgl.glfw.GLFW.*;
+import static com.mojang.blaze3d.platform.InputConstants.*;
 
 /** Vanilla EditBoxes, with whole-code paste, automatic advance and keyboard navigation. */
 public final class PartyCodeInput {
@@ -27,11 +27,11 @@ public final class PartyCodeInput {
                     if (next >= 0) { sync(); select(next); changed.run(); }
                 }
                 @Override public boolean keyPressed(KeyEvent event) {
-                    if (event.key() == GLFW_KEY_BACKSPACE) { select(digits.backspace(slot)); sync(); changed.run(); return true; }
-                    if (event.key() == GLFW_KEY_DELETE) { digits.delete(slot); sync(); changed.run(); return true; }
+                    if (event.key() == KEY_BACKSPACE) { select(digits.backspace(slot)); sync(); changed.run(); return true; }
+                    if (event.key() == KEY_DELETE) { digits.delete(slot); sync(); changed.run(); return true; }
                     if (event.isLeft()) { select(Math.max(0, slot - 1)); return true; }
                     if (event.isRight()) { select(Math.min(5, slot + 1)); return true; }
-                    if (event.key() == GLFW_KEY_ENTER || event.key() == GLFW_KEY_KP_ENTER) { if (digits.complete()) submit.run(); return true; }
+                    if (event.isConfirmation()) { if (digits.complete()) submit.run(); return true; }
                     if (event.isCopy() || event.isCut()) {
                         Minecraft.getInstance().keyboardHandler.setClipboard(digits.complete() ? digits.value() : digits.digit(slot));
                         if (event.isCut()) { digits.delete(slot); sync(); changed.run(); }

@@ -56,7 +56,7 @@ public final class IntegratedServerBridge {
                 ((IntegratedServerAccess) server).party$setPublishedPort(address.getPort());
                 ((IntegratedServerAccess) server).party$setScope(MinecraftServer.MultiplayerScope.LAN);
                 ((PartyServerLimit) server).party$setPlayerLimit(host.snapshot().limit());
-                server.setCommandsAllowedForOtherPlayers(false);
+                server.setGuestCommandAccess(false);
                 if (context.cancelled.get()) { unpublish(context); return; }
                 manager.permissions.start(server, hostId, members, allowTeleport);
                 if (context.cancelled.get()) { manager.permissions.stop(server); unpublish(context); return; }

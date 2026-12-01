@@ -1,6 +1,6 @@
 # Przekazanie świata wybranemu graczowi
 
-Od prototypu 0.11.0 host może przekazać kopię bieżącego świata singleplayer jednej wybranej osobie w Party. Po imporcie ta osoba przejmuje Party, otwiera otrzymany świat, a pozostali korzystają z automatycznego dołączania. Wszyscy potrzebują Minecraft Party 0.11.0 dla Minecraft 26.2. Watch Party, przeglądarka i zależność Rinku zostały usunięte z moda.
+Od prototypu 0.11.0 host może przekazać kopię bieżącego świata singleplayer jednej wybranej osobie w Party. Po imporcie ta osoba przejmuje Party, otwiera otrzymany świat, a pozostali korzystają z automatycznego dołączania. Bieżące wydanie 0.12.0 wymaga Minecraft **26.3** u wszystkich uczestników. Starsze wydania 0.11.x pozostają dla 26.2 i nie łączą się z lobby 26.3. Watch Party, przeglądarka i zależność Rinku zostały usunięte z moda.
 
 ## Obsługa
 
